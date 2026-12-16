@@ -1,18 +1,32 @@
+% Tagged (accessible) PDF.  Build with:
+%   lualatex scv-mini   (twice; only writes scv-mini-luamml-mathml.html)
+%   then pdflatex as usual (attaches the MathML to every formula)
+% See publish.sh.  The real PDF comes from pdflatex, the lualatex run
+% is only used to generate the MathML.
+\DocumentMetadata{
+  lang=en-US,
+  pdfstandard=ua-2,
+  pdfversion=2.0,
+  tagging=on,
+  %tagging=off, % for quicker editting
+  tagging-setup={math/setup={mathml-AF,tex-AF}}
+}
 %\documentclass[12pt]{book}
 %Paper saving
 \documentclass[12pt,openany]{book}
 %\documentclass[10pt,openany]{book}
 %\documentclass[8pt,openany]{extbook}
 
-\usepackage[T1]{fontenc}
+\usepackage{iftex}
 
-\usepackage{enumerate}
+\ifluatex\else
+  \usepackage[T1]{fontenc}
+\fi
+
 \usepackage{ifpdf}
 \usepackage{amsmath}
-\usepackage{amsfonts}
-\usepackage{amssymb}
 \usepackage{amsthm}
-\usepackage[pdftex]{graphicx}
+\usepackage{graphicx}
 %\usepackage{color}
 %\usepackage{graphics}
 \usepackage[headings]{fullpage}
@@ -21,23 +35,37 @@
 %\usepackage{floatflt}
 %\usepackage{wrapfig}
 \usepackage{makeidx}
-\usepackage[pdftex]{hyperref}
-\usepackage[all]{hypcap}
+\usepackage{hyperref}
 \usepackage[alphabetic,msc-links]{amsrefs}
-\usepackage[all]{xy}
-\usepackage{nicefrac}
-\usepackage{mathdots}
-\usepackage{microtype}
-
 \usepackage{tikz}
-\usepackage{rotating}
 
-% Times
-%\usepackage{txfonts}
-% Times, but symbol/cm/ams math fonts
-\usepackage{mathptmx}
-% But we do want helvetica for sans
-\usepackage{helvet}
+\ifluatex
+  % MathML generation run: unicode-math gives luamml proper Unicode
+  % characters.  The look of this run does not matter.
+  \usepackage{unicode-math}
+  \setmainfont{STIX Two Text}
+  \setsansfont{TeX Gyre Heros}
+  \setmathfont{STIX Two Math}
+  % Simpler versions that give sensible MathML
+  \newcommand{\nicefrac}[2]{{#1}/{#2}}
+  \newcommand{\microtypesetup}[1]{}
+\else
+  \usepackage{nicefrac}
+  % STIX Two (Times-like) text and math
+  \usepackage{stix2}
+  % Use the Computer Modern integral sign: the STIX Two one has a width in
+  % its metrics that does not match the glyph, which fails PDF/UA.
+  % (Only \int, others such as \oint would need the same.)
+  \DeclareFontFamily{U}{scvint}{}
+  \DeclareFontShape{U}{scvint}{m}{n}{<-> cmex10}{}
+  \DeclareSymbolFont{scvint}{U}{scvint}{m}{n}
+  \AtBeginDocument{\DeclareMathSymbol{\intop}{\mathop}{scvint}{"52}}
+  % But we do want helvetica for sans
+  \usepackage{helvet}
+  \usepackage{microtype}
+\fi
+% Ascending dots (U+22F0)
+\providecommand{\iddots}{\adots}
 
 
 % useful
@@ -130,7 +158,7 @@
 \newcommand{\Hom}{\operatorname{Hom}}
 
 %extra thingies
-\newcommand{\mapsfrom}{\ensuremath{\text{\reflectbox{$\mapsto$}}}}
+\providecommand{\mapsfrom}{\ensuremath{\text{\reflectbox{$\mapsto$}}}}
 \newcommand{\from}{\ensuremath{\leftarrow}}
 \newcommand{\dhat}[1]{\hat{\hat{#1}}}
 
@@ -280,7 +308,7 @@ Copyright \copyright 2011,2026 Ji{\v r}\'i Lebl
 %\begin{floatingfigure}{1.4in}
 %\vspace{-0.05in}
 \noindent
-\includegraphics[width=1.38in]{license}
+\includegraphics[width=1.38in,artifact]{license}
 %\end{floatingfigure}
 
 \bigskip
@@ -1356,7 +1384,7 @@ Then after a linear change of coordinates, we let
 $\pi \colon \C^n \to \C^k$ be the projection onto the first $k$
 components, and obtain that there exists a neighborhood $U \subset \C^n$
 of the origin, and a proper subvariety $E \subset \pi(U)$ such that
-\begin{enumerate}[(i)]
+\begin{enumerate}[label=(\roman*)]
 \item $V' = V \cap U \setminus \pi^{-1}(E)$ is a connected
 $k$-dimensional complex manifold that is dense in $V \cap U$.
 \item $\pi \colon V' \to \pi(U) \setminus E$ is an $m$-sheeted covering map
@@ -1392,6 +1420,9 @@ See \figureref{fig:locallyredcurve} for the plot in two real dimensions.
 
 \begin{figure}[h!t]
 \begin{center}
+\tikzset{alt={A plot of a loop in the plane, starting on the top right, then
+through 1 comma 0, going through the origin, then crossing itself at 1 comma
+0, then leafing on the top left.}}
 \input locallyredcurve.eepic
 \medskip
 \caption{Locally reducible but globally irreducible curve.\label{fig:locallyredcurve}}
@@ -2912,9 +2943,12 @@ there exist
 $\chi \in \Aut(\bB_n)$ and 
 $\tau \in \Aut(\bB_N)$ such that the following diagram commutes:
 \begin{equation}
-\xymatrix{
-\bB_n \ar[d]^{\chi} \ar[r]^F & \bB_N \ar[d]^{\tau} \\
-\bB_n \ar[r]^G          & \bB_N }
+\begin{array}{ccc}
+\bB_n & \overset{F}{\longrightarrow} & \bB_N \\
+\phantom{\scriptstyle\chi} \big\downarrow {\scriptstyle\chi} & \quad &
+\phantom{\scriptstyle\tau} \big\downarrow {\scriptstyle\tau} \\
+\bB_n & \overset{G}{\longrightarrow} & \bB_N
+\end{array}
 \end{equation}
 
 To simplify notation, we also define spherical equivalence for different
@@ -2964,7 +2998,7 @@ For simplicity we will state the theorem for rational maps.
 
 \begin{thm}
 Let $F \colon \bB_n \to \bB_N$ be rational proper and holomorphic.
-\begin{enumerate}[(i)]
+\begin{enumerate}[label=(\roman*)]
 \item If $n > 1$ and $N < 2n-1$, then $F$ is spherically
 equivalent to the identity.
 \item If $n \geq 3$ and $N \leq 2n-1$, then $F$ is spherically
@@ -3275,6 +3309,11 @@ Whitney map and the last corner being $H_{2,2}$.  See
 
 \begin{figure}[h!t]
 \begin{center}
+\tikzset{alt={A shaded triangle.  Bottom left vertex is marked H sub 2 comma
+2 and N equals 3.  Bottom right vertex is marked Whitney and N equals 3. Top
+vertex is labeled Identity and N equals 2.  The bottom and the right edges
+are labeled N equals 4.  The interior and the left edge is labeled N equals
+5.}}
 \input modulispace.eepic
 \medskip
 \caption{Moduli space of degree 2 proper maps of $\bB_2$ to
@@ -3803,7 +3842,7 @@ We let $I_n$ denote the $n \times n$ identity matrix.
 Let $A$, $B$ be a pair of Hermitian matrices.  They are simultaneously
 $*$-congruent to a direct sum of blocks of the following four types,
 determined uniquely up to permutation.
-\begin{enumerate}[(i)]
+\begin{enumerate}[label=(\roman*)]
 \item $\bigl( M_n, iN_n \bigr)$,
 \item $\pm \bigl( \Delta_n(1,0),\Delta_n(\alpha,1) \bigr)$, $\alpha \in \R$,
 \item $\pm \bigl( \Delta_n(0,1),\Delta_n(1,0) \bigr)$,
@@ -4182,7 +4221,9 @@ See \figureref{fig:newton} for an example.
 
 \begin{figure}[h!t]
 \begin{center}
-\includegraphics{diag9}
+\includegraphics[alt={A triangular pattern of several P and N.  The P are
+white and the N are shaded.  The first row is P N P, the second row is N N,
+the third row is P.}]{diag9}
 \caption{Newton diagram for
 $Q(x,y,t)=x^2+y^2+t^2
 - xy - yt - xt$.\label{fig:newton}}
@@ -4201,7 +4242,7 @@ of the
 shortest path along adjacent monomials.
 
 The {\emph{support}} $K \subset \Z^2$ of a Newton diagram $D$ is the set
-of nonzero points.  That is, $K = D^{-1}(\{ P, N \})$.
+of nonzero points.  That is, $K = D^{-1}\bigl(\{ P, N \}\bigr)$.
 We say that the support $K$ of a Newton diagram $D$ is \emph{connected} if
 any two points of $K$ are joined by a path of
 adjacent points of $K$.
@@ -4257,7 +4298,12 @@ similarly with a simplex.
 
 \begin{figure}[h!t]
 \begin{center}
-\includegraphics{diag10}
+\includegraphics[alt={Same P N P, N N, P diagram but now with extra
+little triangles added showing the nodes.
+There are three little triangles that have a vertex
+pointing upwards on each P and sticking out
+of the diagram, only touching at one vertex.  Then a small triangle
+is inside with each vertex touching an N.}]{diag10}
 \caption{Nodes in Newton diagrams.\label{fig:newtonnodes}}
 \end{center}
 \end{figure}
@@ -4310,7 +4356,10 @@ are the nonzero points that were added in a single step.
 
 \begin{figure}[h!t]
 \begin{center}
-\includegraphics{diag8}
+\includegraphics[alt={Two triangular diagrams with Ps and Ns.
+A row of alternating P N is added and it show that the number of nodes
+(the little triangles) get pushed or stay, but no new ones are created.
+(Nodes could also be removed but the diagram does not show this.)}]{diag8}
 \caption{Filling a 2-dimensional diagram.\label{fig:filling}}
 \end{center}
 \end{figure}
@@ -4318,7 +4367,7 @@ are the nonzero points that were added in a single step.
 By induction using
 \lemmaref{hj:thm:filling} we obtain a diagram with
 support
-$K = \{(a,b) \in \N_0^2 \mid a+b < d\}$.
+$K = \bigl\{(a,b) \in \N_0^2 \mid a+b < d\bigr\}$.
 \propref{hj:twodim} now follows from the following lemma.
 
 \begin{lemma}\label{dkr-lemma}
@@ -4335,12 +4384,12 @@ that involve points at level $d$ (all $0$-points) or $d-1$
 (no $0$-points).  The number of nodes is $d+1-k$ where $k$
 is the number of sign changes at the $d-1$ level. 
 
-Now look at two adjacent levels less than $d$.  If the number of
+Look at two adjacent levels less than $d$.  If the number of
 sign changes in one level is $m$ and the number of sign changes in
 the lower level is $n$, then there
 must be at least 
-$\max\{ \frac{m-n}{2} , 0 \}$ nodes involving points only on these two levels.
-Now by induction plus adding the node at the bottom will complete the proof.
+$\max\bigl\{ \frac{m-n}{2} , 0 \bigr\}$ nodes involving points only on these two levels.
+Induction and adding the node at the bottom will complete the proof.
 \end{proof}
 
 Finally we prove the following lemma that at once implies
